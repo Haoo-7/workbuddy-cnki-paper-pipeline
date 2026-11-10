@@ -55,13 +55,49 @@ Accept: application/json, text/event-stream
 | `add_items_to_collection` | `collectionKey`, `itemKeys[]` | 批量，一次搞定 |
 | `remove_items_from_collection` | 同上 | 只摘出分类，不删条目 |
 | `delete_collection` | `collectionKey`, `deleteItems:false` | 条目默认保留 |
-| `write_metadata` | `itemKey`, `fields`, `creators` | 全量覆盖 creators |
+| `write_metadata` | `itemKey`, `fields`, `creators` | `fields` 是 **patch**（只更新传入的键，其余字段不动，返回里 `creatorsUpdated:false` 是正常现象）；`creators` 是**全量覆盖**，只想改字段就别传它 |
 | `write_tag` | **`action`(add/remove/set)**, `itemKey`, `tags` | 漏 `action` 直接报错 |
-| `get_item_details` | `itemKey` | 含 `attachments[]`（有 hasFulltext/size/path） |
+| `get_item_details` | `itemKey` | **返回顶层字段，没有 `data` 包装**——附件列表直接 `r["attachments"]`；写兼容代码用 `r.get("data", r)`。含 `attachments[]`（有 hasFulltext/size/path） |
 | `search_library` / `get_collection_items` | 关键词 / key | 查重用 |
 
 **没有 `delete_item`**。误建的条目只能让用户手动丢回收站；本地 API 也删不了。
 补救手法：`write_metadata` 改成真实文献复用掉，或打 `重复待删` 标签方便用户批量清。
+
+## item-type 字段白名单（塞错直接报错）
+
+Zotero 对**该类型没有的字段**报 `<field> is not a valid field for <type>`，
+建条目整条失败。source 列的映射随类型变：
+
+| item-type | 出处字段 | 卷/期/页 |
+|---|---|---|
+| `journalArticle` | `publicationTitle`（期刊名） | 照常写 volume/issue/pages |
+| `thesis` | `university`（授予单位） | **不写**，塞了报错 |
+| `book` | `publisher` | **不写**，塞了报错 |
+
+批次里混着期刊+学位论文+图书时，按检索列表的"数据库类型"列分流后分别跑
+`push_zotero.py --item-type <类型>`；一个 `--item-type` 硬灌全批必翻车。
+
+## 插件自定义列：读的是 extra 里的特定键
+
+Zotero 列表里很多第三方列不是独立字段，而是**解析 extra 文本**：
+
+- **Jasminum 的「知网引用数」列**：读 extra 中 `CNKICite: <数字>` 行。
+  解析逻辑是逐行 `line.split(": ")` 取键名并**精确匹配** `"CNKICite"`——
+  键名区分大小写、冒号后必须有空格。写 `CNKI 被引: 30` / `知网引用: 30`
+  这类中文键**列永远是空的**。推荐两行写法（第二行给人看）：
+
+  ```
+  CNKICite: 30
+  CNKI 被引: 30；快照 2026-11-10
+  ```
+
+- **「引用」列**：是 zoterocitation 插件的 Word 引文文本，与被引数无关，
+  别往这一列上使劲。
+- **改键名之前先解包插件查解析逻辑**：插件 .xpi 就是 zip，`zipfile` 解开
+  搜列名/键名即可拿到 dataProvider 的真实解析规则。用户反馈"列是空的"
+  时第一步是这个，不是反复试写法。
+- 注意 `write_metadata` 的 `fields.extra` 是**整段替换**：条目 extra 里已有
+  其他插件内容时，先 `get_item_details` 读旧值合并再写，别直接覆盖。
 
 ## 去重的判断顺序
 

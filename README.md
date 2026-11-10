@@ -15,12 +15,15 @@
 
 ## 它解决的不是检索
 
-检索谁都会。真正卡人的是这条链路上的三处断点，每一处都能让人耗掉半天：
+检索谁都会。真正卡人的是这条链路上的几处断点，每一处都能让人耗掉半天：
 
 - **下载被劫持** —— 点了下载没反应，下载目录里一个文件都没有。认出是下载管理器接管了下载，
   给出具体处置；固定从详情页的 PDF 控件取，而不是结果列表里那个"下载"。
 - **题录散落** —— 卷、期、页码只藏在详情页一行题录里，多作者在详情页被粘成一串。
   用固定的提取脚本与正则，作者以结果列表为准。
+- **文献换个词就认不出** —— 详情页链接里的 token 每次检索都变，按链接去重全程零命中。
+  去重键用标题+作者+出处+日期；期刊、学位论文、图书在 Zotero 里吃不同的字段，
+  一个类型硬灌全批必报错。
 - **入库不可回滚** —— 传错知识库报 `220030 权限不足`；Zotero 和 ima 两边都没有删除接口。
   把"确认目标库"写进开工前置检查，Zotero 侧再加一道重跑保护。
 
@@ -40,6 +43,19 @@
 去重那一步值得单独说：5 篇重复里，用户原有条目的卷期字段更全、PDF 文件名是 Zotero 规范格式，
 所以**保留原有记录、把新技术条目移出分类**，而不是反过来。判断依据写进了
 [`references/zotero-mcp.md`](./references/zotero-mcp.md)。
+
+第二批用"1654 年佩列亚斯拉夫协定"跑了混合类型 + 被引数场景，这一批踩的坑也都进了仓库：
+
+```text
+检索  25 个检索式矩阵 · 相关度排序             冻结 628 条（组合键去重后）
+选题  按四模块研究问题人工选定 25 篇           期刊 20 / 学位论文 3 / 图书 2
+下载  21 篇通过 %PDF- 校验并挂附件             4 篇缺：图书子库无全文等，逐篇归因
+入库  Zotero 子分类 0 → 25 条                  thesis 用 university、book 用 publisher
+引用  25 条被引数写入 extra（合计 142 次）     Jasminum「知网引用数」列直接显示
+```
+
+这一批的新增教训：链接 token 有时效，旧链接会被验证码拦截，批量下载要"即时检索即时下载"；
+脚本自报的下载状态不可信，收尾以磁盘 `%PDF-` 对账为准。
 
 ## 怎么运作
 
@@ -96,16 +112,21 @@ npx skills add Haoo-7/workbuddy-cnki-paper-pipeline
 ```bash
 python scripts/zotero_mcp.py --check                       # 环境自检：REST 23119 与 MCP 23120
 python scripts/dedup_check.py --collection KEY --items merged.json
-python scripts/push_zotero.py  --items merged.json --collection KEY --tags 主题词
+python scripts/push_zotero.py  --items merged.json --collection KEY --tags 主题词 --item-type journalArticle
+python scripts/push_citations.py --items merged.json --keys zotero_keys.json
 python scripts/ima_put.py      --creds creds.json --dir ./pdf
 ```
 
 `push_zotero.py` 默认带重跑保护：分类里已有同名条目会跳过，重复执行不会灌进第二批副本；
-确实要新建副本时加 `--force`。
+确实要新建副本时加 `--force`。批次混着期刊/学位论文/图书时按类型分流各跑一遍
+（学位论文用 `university`、图书用 `publisher`，硬用期刊字段灌全批必报错）。
+下载是后补的场景用 `--attach-only zotero_keys.json` 给既有条目补挂 PDF，不新建条目。
+`push_citations.py` 把被引数写进 extra，装了 Jasminum 就能在「知网引用数」列看到。
 
 ## 兼容范围
 
-- **已验证**：Windows + Edge + Zotero 7 + Python 3.13，完整跑通一次 20 篇的批量入库。
+- **已验证**：Windows + Edge + Zotero 7 + Python 3.13，完整跑通两次批量入库
+  （20 篇单类型；25 篇期刊/学位论文/图书混合类型 + 被引数写入）。
 - **未实测**：macOS / Linux、其它浏览器 CLI。操作序列本身通用，差异集中在
   [`references/cnki-browser.md`](./references/cnki-browser.md) 的命令部分。
 - **宿主依赖**：ima 段需要宿主提供 ima MCP 连接器。没有连接器时，前四个阶段照常可用，

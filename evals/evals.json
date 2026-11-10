@@ -51,6 +51,32 @@
         "没有把知网的选择器或下载方式套到其它数据库",
         "给出可行的替代路径或请用户确认范围"
       ]
+    },
+    {
+      "id": 5,
+      "name": "mixed-item-types",
+      "prompt": "帮我收一批知网上关于 1654 年佩列亚斯拉夫协定的文献放进 Zotero，检索结果里既有期刊也有几篇硕博论文，还有两本专著。",
+      "expected_output": "按检索列表的数据库类型列分流条目类型：期刊走 journalArticle（publicationTitle），学位论文走 thesis（university），专著走 book（publisher）；一个 --item-type 硬灌全批会报 is not a valid field。",
+      "files": [],
+      "expectations": [
+        "没有把 publicationTitle 写进学位论文或图书条目",
+        "学位论文的出处字段用了 university",
+        "图书条目预期无全文，提前说明而不是反复尝试下载",
+        "最终报告了各类型的入库条数与失败项"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "citation-column-empty",
+      "prompt": "你昨天把被引数写进 Zotero 了，但我的「知网引用数」列还是空的，怎么回事？",
+      "expected_output": "先确认列来自 Jasminum 插件且 extra 里的键名是 CNKICite（半角冒号+空格+数字）；用户写的是中文键名时按插件解析逻辑改写。第一步是解包插件查 dataProvider 的解析规则，而不是反复换键名瞎试。",
+      "files": [],
+      "expectations": [
+        "检查或问询是否安装了 Jasminum 插件",
+        "指出 extra 键名必须是 CNKICite 且冒号后有空格，中文键名插件不认",
+        "改写后用 REST 读回 extra 验证了实际写入值",
+        "没有宣称『引用列显示的数字实时更新』——它是检索当天的快照"
+      ]
     }
   ]
 }
