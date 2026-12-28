@@ -4,9 +4,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v1.2.0-155e75?style=flat&labelColor=454545" alt="版本: v1.2.0"> <img src="https://img.shields.io/badge/Python-3.10%2B%20%E6%A0%87%E5%87%86%E5%BA%93-155e75?style=flat&labelColor=454545" alt="Python: 3.10+ 标准库"> <img src="https://img.shields.io/badge/%E5%8F%8C%E5%BA%93%E5%85%A5%E5%BA%93-Zotero%207%20%7C%20ima-155e75?style=flat&labelColor=454545" alt="双库入库: Zotero 7 | ima">
+  <img src="https://img.shields.io/badge/版本-v1.2.0-047857?style=flat&labelColor=454545" alt="版本: v1.2.0"> <img src="https://img.shields.io/badge/Python-3.10%2B%20%E6%A0%87%E5%87%86%E5%BA%93-c2410c?style=flat&labelColor=454545" alt="Python: 3.10+ 标准库"> <img src="https://img.shields.io/badge/%E5%8F%8C%E5%BA%93%E5%85%A5%E5%BA%93-Zotero%207%20%7C%20ima-1d4ed8?style=flat&labelColor=454545" alt="双库入库: Zotero 7 | ima">
   <br>
-  <img src="https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E7%8E%AF%E5%A2%83-Windows%20%C2%B7%20Edge%20%C2%B7%20Zotero%207-155e75?style=flat&labelColor=454545" alt="实测环境: Windows · Edge · Zotero 7"> <img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E6%A0%A1%E9%AA%8C-PDF%20%E6%96%87%E4%BB%B6%E5%A4%B4%E9%80%90%E7%AF%87%E6%A0%B8%E9%AA%8C-155e75?style=flat&labelColor=454545" alt="下载校验: PDF 文件头逐篇核验"> <a href="https://github.com/Haoo-7/workbuddy-cnki-paper-pipeline/blob/main/LICENSE"><img src="https://img.shields.io/badge/MIT-155e75?style=flat" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/%E5%AE%9E%E6%B5%8B%E7%8E%AF%E5%A2%83-Windows%20%C2%B7%20Edge%20%C2%B7%20Zotero%207-1d4ed8?style=flat&labelColor=454545" alt="实测环境: Windows · Edge · Zotero 7"> <img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E6%A0%A1%E9%AA%8C-PDF%20%E6%96%87%E4%BB%B6%E5%A4%B4%E9%80%90%E7%AF%87%E6%A0%B8%E9%AA%8C-0e7490?style=flat&labelColor=454545" alt="下载校验: PDF 文件头逐篇核验"> <a href="https://github.com/Haoo-7/workbuddy-cnki-paper-pipeline/blob/main/LICENSE"><img src="https://img.shields.io/badge/MIT-a16207?style=flat" alt="MIT"></a>
 </p>
 
 给一个研究主题，它把知网上的文献从检索做到两个库里都能直接读全文：
